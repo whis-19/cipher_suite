@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, scrolledtext
+from tkinter import ttk, messagebox, filedialog, scrolledtext, font
 import os
 import sys
 import hashlib
@@ -25,15 +25,15 @@ class CryptographyGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Cryptography Application")
-        self.root.geometry("900x700")
+        self.root.geometry("1000x750")
+        self.root.configure(bg='#2b2b2b')
         
-        # Configure style
-        style = ttk.Style()
-        style.theme_use('clam')
+        # Configure modern dark theme style
+        self.setup_modern_style()
         
         # Create notebook for tabs
         self.notebook = ttk.Notebook(root)
-        self.notebook.pack(fill='both', expand=True, padx=10, pady=10)
+        self.notebook.pack(fill='both', expand=True, padx=15, pady=15)
         
         # Create tabs
         self.create_classical_ciphers_tab()
@@ -42,48 +42,189 @@ class CryptographyGUI:
         self.create_diffie_hellman_tab()
         self.create_file_operations_tab()
         
+    def setup_modern_style(self):
+        """Setup modern dark theme styling"""
+        style = ttk.Style()
+        style.theme_use('clam')
+        
+        # Configure colors
+        self.colors = {
+            'bg': '#2b2b2b',
+            'fg': '#ffffff',
+            'button_bg': '#404040',
+            'button_fg': '#ffffff',
+            'button_hover': '#505050',
+            'entry_bg': '#3c3c3c',
+            'entry_fg': '#ffffff',
+            'frame_bg': '#353535',
+            'accent': '#0078d4',
+            'success': '#107c10',
+            'error': '#d13438',
+            'warning': '#ff8c00'
+        }
+        
+        # Configure styles
+        style.configure('TNotebook', background=self.colors['bg'], borderwidth=0)
+        style.configure('TNotebook.Tab', 
+                       background=self.colors['button_bg'],
+                       foreground=self.colors['button_fg'],
+                       padding=[12, 8],
+                       font=('Segoe UI', 10, 'bold'))
+        style.map('TNotebook.Tab',
+                 background=[('selected', self.colors['accent'])],
+                 foreground=[('selected', self.colors['fg'])])
+        
+        style.configure('TFrame', background=self.colors['frame_bg'])
+        style.configure('TLabelframe', 
+                       background=self.colors['frame_bg'],
+                       foreground=self.colors['fg'],
+                       borderwidth=1,
+                       relief='solid')
+        style.configure('TLabelframe.Label', 
+                       background=self.colors['frame_bg'],
+                       foreground=self.colors['fg'],
+                       font=('Segoe UI', 10, 'bold'))
+        
+        style.configure('TButton',
+                       background=self.colors['button_bg'],
+                       foreground=self.colors['button_fg'],
+                       borderwidth=0,
+                       focuscolor='none',
+                       font=('Segoe UI', 10, 'bold'),
+                       padding=[10, 6])
+        style.map('TButton',
+                 background=[('active', self.colors['button_hover'])],
+                 foreground=[('active', self.colors['button_fg'])])
+        
+        style.configure('TEntry',
+                       fieldbackground=self.colors['entry_bg'],
+                       foreground=self.colors['entry_fg'],
+                       borderwidth=1,
+                       relief='solid',
+                       insertcolor=self.colors['fg'])
+        style.configure('TCombobox',
+                       fieldbackground=self.colors['entry_bg'],
+                       foreground=self.colors['entry_fg'],
+                       borderwidth=1,
+                       relief='solid')
+        
+        style.configure('TLabel',
+                       background=self.colors['frame_bg'],
+                       foreground=self.colors['fg'],
+                       font=('Segoe UI', 10))
+        
+        # Configure custom fonts
+        self.title_font = font.Font(family='Segoe UI', size=14, weight='bold')
+        self.header_font = font.Font(family='Segoe UI', size=12, weight='bold')
+        self.normal_font = font.Font(family='Segoe UI', size=10)
+        self.small_font = font.Font(family='Segoe UI', size=9)
+        
+        # Predefined keys for file encryption
+        self.predefined_keys = {
+            'AES': 'MySecureAESKey1234567890ABCDEF',  # 32 chars (128 bits)
+            'DES': 'MySecureKey'  # 8 chars (64 bits)
+        }
+        
     def create_classical_ciphers_tab(self):
         """Create tab for classical ciphers"""
         frame = ttk.Frame(self.notebook)
         self.notebook.add(frame, text="Classical Ciphers")
         
         # Cipher selection
-        ttk.Label(frame, text="Select Cipher:", font=('Arial', 12, 'bold')).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+        ttk.Label(frame, text="Select Cipher:", font=self.header_font).grid(row=0, column=0, padx=15, pady=15, sticky='w')
         
         self.cipher_var = tk.StringVar(value="Caesar")
         ciphers = ["Caesar", "Affine", "Vigenère", "Playfair", "Hill", "Rail Fence", "Row Transposition"]
-        cipher_menu = ttk.Combobox(frame, textvariable=self.cipher_var, values=ciphers, state='readonly', width=20)
-        cipher_menu.grid(row=0, column=1, padx=10, pady=10)
+        cipher_menu = ttk.Combobox(frame, textvariable=self.cipher_var, values=ciphers, state='readonly', width=25)
+        cipher_menu.grid(row=0, column=1, padx=15, pady=15, sticky='w')
         cipher_menu.bind('<<ComboboxSelected>>', self.update_cipher_inputs)
         
+        # Style the combobox to make it more prominent
+        cipher_menu.configure(font=('Segoe UI', 11, 'bold'))
+        style = ttk.Style()
+        style.configure('Custom.TCombobox',
+                       fieldbackground=self.colors['accent'],
+                       foreground=self.colors['fg'],
+                       borderwidth=2,
+                       relief='solid',
+                       arrowcolor=self.colors['fg'])
+        cipher_menu.configure(style='Custom.TCombobox')
+        
         # Input fields
-        ttk.Label(frame, text="Plaintext (supports letters & numbers):").grid(row=1, column=0, padx=10, pady=5, sticky='w')
-        self.classical_plaintext = tk.Text(frame, width=50, height=5)
-        self.classical_plaintext.grid(row=1, column=1, columnspan=2, padx=10, pady=5)
+        ttk.Label(frame, text="Plaintext (supports letters & numbers):", font=self.normal_font).grid(row=1, column=0, padx=15, pady=10, sticky='nw')
+        self.classical_plaintext = self.create_styled_text(frame, width=60, height=5)
+        self.classical_plaintext.grid(row=1, column=1, columnspan=2, padx=15, pady=10)
         
         # Dynamic key inputs frame
-        self.key_frame = ttk.LabelFrame(frame, text="Key Parameters")
-        self.key_frame.grid(row=2, column=0, columnspan=3, padx=10, pady=10, sticky='ew')
+        self.key_frame = ttk.LabelFrame(frame, text="Key Parameters", padding=15)
+        self.key_frame.grid(row=2, column=0, columnspan=3, padx=15, pady=15, sticky='ew')
         
         # Buttons
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=3, column=0, columnspan=3, pady=10)
+        button_frame.grid(row=3, column=0, columnspan=3, pady=15)
         
-        ttk.Button(button_frame, text="Encrypt", command=self.encrypt_classical).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Decrypt", command=self.decrypt_classical).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Clear", command=self.clear_classical).pack(side='left', padx=5)
+        self.create_styled_button(button_frame, "Encrypt", self.encrypt_classical, self.colors['accent']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Decrypt", self.decrypt_classical, self.colors['success']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Clear", self.clear_classical, self.colors['warning']).pack(side='left', padx=8)
         
         # Output
-        ttk.Label(frame, text="Ciphertext:").grid(row=4, column=0, padx=10, pady=5, sticky='w')
-        self.classical_ciphertext = tk.Text(frame, width=50, height=5)
-        self.classical_ciphertext.grid(row=4, column=1, columnspan=2, padx=10, pady=5)
+        ttk.Label(frame, text="Ciphertext:", font=self.normal_font).grid(row=4, column=0, padx=15, pady=10, sticky='nw')
+        self.classical_ciphertext = self.create_styled_text(frame, width=60, height=5)
+        self.classical_ciphertext.grid(row=4, column=1, columnspan=2, padx=15, pady=10)
         
-        ttk.Label(frame, text="Decrypted Text:").grid(row=5, column=0, padx=10, pady=5, sticky='w')
-        self.classical_decrypted = tk.Text(frame, width=50, height=5)
-        self.classical_decrypted.grid(row=5, column=1, columnspan=2, padx=10, pady=5)
+        ttk.Label(frame, text="Decrypted Text:", font=self.normal_font).grid(row=5, column=0, padx=15, pady=10, sticky='nw')
+        self.classical_decrypted = self.create_styled_text(frame, width=60, height=5)
+        self.classical_decrypted.grid(row=5, column=1, columnspan=2, padx=15, pady=10)
         
         # Initialize cipher inputs
         self.update_cipher_inputs()
+        
+    def create_styled_text(self, parent, width, height):
+        """Create a styled text widget with dark theme"""
+        text_widget = tk.Text(parent, width=width, height=height,
+                             bg=self.colors['entry_bg'],
+                             fg=self.colors['entry_fg'],
+                             insertbackground=self.colors['fg'],
+                             relief='solid',
+                             borderwidth=1,
+                             font=self.normal_font,
+                             padx=8,
+                             pady=6)
+        return text_widget
+        
+    def create_styled_button(self, parent, text, command, color=None):
+        """Create a styled button with custom color"""
+        if color is None:
+            color = self.colors['button_bg']
+            
+        btn = tk.Button(parent, text=text, command=command,
+                       bg=color,
+                       fg=self.colors['button_fg'],
+                       font=('Segoe UI', 10, 'bold'),
+                       relief='flat',
+                       borderwidth=0,
+                       padx=15,
+                       pady=8,
+                       cursor='hand2')
+        
+        # Add hover effect
+        def on_enter(e):
+            btn['bg'] = self.lighten_color(color, 20)
+            
+        def on_leave(e):
+            btn['bg'] = color
+            
+        btn.bind('<Enter>', on_enter)
+        btn.bind('<Leave>', on_leave)
+        
+        return btn
+        
+    def lighten_color(self, color, percent):
+        """Lighten a color by a percentage"""
+        color = color.lstrip('#')
+        rgb = tuple(int(color[i:i+2], 16) for i in (0, 2, 4))
+        lighter_rgb = tuple(min(255, int(c + (255 - c) * percent / 100)) for c in rgb)
+        return '#%02x%02x%02x' % lighter_rgb
         
     def create_aes_tab(self):
         """Create AES tab"""
@@ -91,34 +232,34 @@ class CryptographyGUI:
         self.notebook.add(frame, text="AES")
         
         # Input fields
-        ttk.Label(frame, text="Plaintext:").grid(row=0, column=0, padx=10, pady=5, sticky='w')
-        self.aes_plaintext = tk.Text(frame, width=60, height=5)
-        self.aes_plaintext.grid(row=0, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Plaintext:", font=self.normal_font).grid(row=0, column=0, padx=15, pady=15, sticky='nw')
+        self.aes_plaintext = self.create_styled_text(frame, width=70, height=6)
+        self.aes_plaintext.grid(row=0, column=1, padx=15, pady=15)
         
-        ttk.Label(frame, text="Key (hex, 32 chars or leave empty for random):").grid(row=1, column=0, padx=10, pady=5, sticky='w')
-        self.aes_key = tk.Entry(frame, width=60)
-        self.aes_key.grid(row=1, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Key (hex, 32 chars or leave empty for random):", font=self.normal_font).grid(row=1, column=0, padx=15, pady=10, sticky='nw')
+        self.aes_key = ttk.Entry(frame, width=70)
+        self.aes_key.grid(row=1, column=1, padx=15, pady=10, sticky='ew')
         
         # Buttons
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=2, column=0, columnspan=2, pady=10)
+        button_frame.grid(row=2, column=0, columnspan=2, pady=15)
         
-        ttk.Button(button_frame, text="Encrypt", command=self.encrypt_aes).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Decrypt", command=self.decrypt_aes).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Clear", command=self.clear_aes).pack(side='left', padx=5)
+        self.create_styled_button(button_frame, "Encrypt", self.encrypt_aes, self.colors['accent']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Decrypt", self.decrypt_aes, self.colors['success']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Clear", self.clear_aes, self.colors['warning']).pack(side='left', padx=8)
         
         # Output
-        ttk.Label(frame, text="Key (hex):").grid(row=3, column=0, padx=10, pady=5, sticky='w')
-        self.aes_key_output = tk.Text(frame, width=60, height=2)
-        self.aes_key_output.grid(row=3, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Key (hex):", font=self.normal_font).grid(row=3, column=0, padx=15, pady=10, sticky='nw')
+        self.aes_key_output = self.create_styled_text(frame, width=70, height=2)
+        self.aes_key_output.grid(row=3, column=1, padx=15, pady=10)
         
-        ttk.Label(frame, text="Ciphertext (hex):").grid(row=4, column=0, padx=10, pady=5, sticky='w')
-        self.aes_ciphertext = tk.Text(frame, width=60, height=3)
-        self.aes_ciphertext.grid(row=4, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Ciphertext (hex):", font=self.normal_font).grid(row=4, column=0, padx=15, pady=10, sticky='nw')
+        self.aes_ciphertext = self.create_styled_text(frame, width=70, height=3)
+        self.aes_ciphertext.grid(row=4, column=1, padx=15, pady=10)
         
-        ttk.Label(frame, text="Decrypted Text:").grid(row=5, column=0, padx=10, pady=5, sticky='w')
-        self.aes_decrypted = tk.Text(frame, width=60, height=3)
-        self.aes_decrypted.grid(row=5, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Decrypted Text:", font=self.normal_font).grid(row=5, column=0, padx=15, pady=10, sticky='nw')
+        self.aes_decrypted = self.create_styled_text(frame, width=70, height=3)
+        self.aes_decrypted.grid(row=5, column=1, padx=15, pady=10)
         
     def create_des_tab(self):
         """Create DES tab"""
@@ -126,34 +267,34 @@ class CryptographyGUI:
         self.notebook.add(frame, text="DES")
         
         # Input fields
-        ttk.Label(frame, text="Plaintext (max 8 chars):").grid(row=0, column=0, padx=10, pady=5, sticky='w')
-        self.des_plaintext = tk.Entry(frame, width=60)
-        self.des_plaintext.grid(row=0, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Plaintext (max 8 chars):", font=self.normal_font).grid(row=0, column=0, padx=15, pady=15, sticky='nw')
+        self.des_plaintext = ttk.Entry(frame, width=70)
+        self.des_plaintext.grid(row=0, column=1, padx=15, pady=15, sticky='ew')
         
-        ttk.Label(frame, text="Key (hex, 16 chars or leave empty for default):").grid(row=1, column=0, padx=10, pady=5, sticky='w')
-        self.des_key = tk.Entry(frame, width=60)
-        self.des_key.grid(row=1, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Key (hex, 16 chars or leave empty for default):", font=self.normal_font).grid(row=1, column=0, padx=15, pady=10, sticky='nw')
+        self.des_key = ttk.Entry(frame, width=70)
+        self.des_key.grid(row=1, column=1, padx=15, pady=10, sticky='ew')
         
         # Buttons
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=2, column=0, columnspan=2, pady=10)
+        button_frame.grid(row=2, column=0, columnspan=2, pady=15)
         
-        ttk.Button(button_frame, text="Encrypt", command=self.encrypt_des).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Decrypt", command=self.decrypt_des).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Clear", command=self.clear_des).pack(side='left', padx=5)
+        self.create_styled_button(button_frame, "Encrypt", self.encrypt_des, self.colors['accent']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Decrypt", self.decrypt_des, self.colors['success']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Clear", self.clear_des, self.colors['warning']).pack(side='left', padx=8)
         
         # Output
-        ttk.Label(frame, text="Key (hex):").grid(row=3, column=0, padx=10, pady=5, sticky='w')
-        self.des_key_output = tk.Entry(frame, width=60)
-        self.des_key_output.grid(row=3, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Key (hex):", font=self.normal_font).grid(row=3, column=0, padx=15, pady=10, sticky='nw')
+        self.des_key_output = ttk.Entry(frame, width=70)
+        self.des_key_output.grid(row=3, column=1, padx=15, pady=10, sticky='ew')
         
-        ttk.Label(frame, text="Ciphertext (hex):").grid(row=4, column=0, padx=10, pady=5, sticky='w')
-        self.des_ciphertext = tk.Entry(frame, width=60)
-        self.des_ciphertext.grid(row=4, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Ciphertext (hex):", font=self.normal_font).grid(row=4, column=0, padx=15, pady=10, sticky='nw')
+        self.des_ciphertext = ttk.Entry(frame, width=70)
+        self.des_ciphertext.grid(row=4, column=1, padx=15, pady=10, sticky='ew')
         
-        ttk.Label(frame, text="Decrypted Text:").grid(row=5, column=0, padx=10, pady=5, sticky='w')
-        self.des_decrypted = tk.Entry(frame, width=60)
-        self.des_decrypted.grid(row=5, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Decrypted Text:", font=self.normal_font).grid(row=5, column=0, padx=15, pady=10, sticky='nw')
+        self.des_decrypted = ttk.Entry(frame, width=70)
+        self.des_decrypted.grid(row=5, column=1, padx=15, pady=10, sticky='ew')
         
     def create_diffie_hellman_tab(self):
         """Create Diffie-Hellman tab"""
@@ -161,35 +302,35 @@ class CryptographyGUI:
         self.notebook.add(frame, text="Diffie-Hellman")
         
         # Input fields
-        ttk.Label(frame, text="Prime (p):").grid(row=0, column=0, padx=10, pady=5, sticky='w')
-        self.dh_p = tk.Entry(frame, width=20)
-        self.dh_p.grid(row=0, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Prime (p):", font=self.normal_font).grid(row=0, column=0, padx=15, pady=15, sticky='nw')
+        self.dh_p = ttk.Entry(frame, width=25)
+        self.dh_p.grid(row=0, column=1, padx=15, pady=15, sticky='w')
         self.dh_p.insert(0, "23")
         
-        ttk.Label(frame, text="Generator (g):").grid(row=1, column=0, padx=10, pady=5, sticky='w')
-        self.dh_g = tk.Entry(frame, width=20)
-        self.dh_g.grid(row=1, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Generator (g):", font=self.normal_font).grid(row=1, column=0, padx=15, pady=10, sticky='nw')
+        self.dh_g = ttk.Entry(frame, width=25)
+        self.dh_g.grid(row=1, column=1, padx=15, pady=10, sticky='w')
         self.dh_g.insert(0, "5")
         
-        ttk.Label(frame, text="Alice's Private Key (optional):").grid(row=2, column=0, padx=10, pady=5, sticky='w')
-        self.dh_private_a = tk.Entry(frame, width=20)
-        self.dh_private_a.grid(row=2, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Alice's Private Key (optional):", font=self.normal_font).grid(row=2, column=0, padx=15, pady=10, sticky='nw')
+        self.dh_private_a = ttk.Entry(frame, width=25)
+        self.dh_private_a.grid(row=2, column=1, padx=15, pady=10, sticky='w')
         
-        ttk.Label(frame, text="Bob's Private Key (optional):").grid(row=3, column=0, padx=10, pady=5, sticky='w')
-        self.dh_private_b = tk.Entry(frame, width=20)
-        self.dh_private_b.grid(row=3, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Bob's Private Key (optional):", font=self.normal_font).grid(row=3, column=0, padx=15, pady=10, sticky='nw')
+        self.dh_private_b = ttk.Entry(frame, width=25)
+        self.dh_private_b.grid(row=3, column=1, padx=15, pady=10, sticky='w')
         
         # Buttons
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=4, column=0, columnspan=2, pady=10)
+        button_frame.grid(row=4, column=0, columnspan=2, pady=15)
         
-        ttk.Button(button_frame, text="Generate Keys", command=self.generate_dh_keys).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Clear", command=self.clear_dh).pack(side='left', padx=5)
+        self.create_styled_button(button_frame, "Generate Keys", self.generate_dh_keys, self.colors['accent']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Clear", self.clear_dh, self.colors['warning']).pack(side='left', padx=8)
         
         # Output
-        ttk.Label(frame, text="Results:").grid(row=5, column=0, padx=10, pady=5, sticky='nw')
-        self.dh_output = scrolledtext.ScrolledText(frame, width=70, height=20)
-        self.dh_output.grid(row=5, column=1, columnspan=2, padx=10, pady=5)
+        ttk.Label(frame, text="Results:", font=self.header_font).grid(row=5, column=0, padx=15, pady=15, sticky='nw')
+        self.dh_output = self.create_styled_text(frame, width=80, height=22)
+        self.dh_output.grid(row=5, column=1, columnspan=2, padx=15, pady=15)
         
     def create_file_operations_tab(self):
         """Create file operations tab"""
@@ -197,33 +338,49 @@ class CryptographyGUI:
         self.notebook.add(frame, text="File Operations")
         
         # File selection
-        ttk.Label(frame, text="Select File:").grid(row=0, column=0, padx=10, pady=5, sticky='w')
-        self.file_path = tk.Entry(frame, width=60)
-        self.file_path.grid(row=0, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Select File:", font=self.normal_font).grid(row=0, column=0, padx=15, pady=15, sticky='nw')
+        self.file_path = ttk.Entry(frame, width=70)
+        self.file_path.grid(row=0, column=1, padx=15, pady=15, sticky='ew')
         
-        ttk.Button(frame, text="Browse", command=self.browse_file).grid(row=0, column=2, padx=10, pady=5)
+        self.create_styled_button(frame, "Browse", self.browse_file, self.colors['accent']).grid(row=0, column=2, padx=15, pady=15)
         
         # Algorithm selection
-        ttk.Label(frame, text="Algorithm:").grid(row=1, column=0, padx=10, pady=5, sticky='w')
+        ttk.Label(frame, text="Algorithm:", font=self.normal_font).grid(row=1, column=0, padx=15, pady=10, sticky='nw')
         self.file_algo_var = tk.StringVar(value="AES")
-        ttk.Combobox(frame, textvariable=self.file_algo_var, values=["AES", "DES"], state='readonly', width=20).grid(row=1, column=1, padx=10, pady=5, sticky='w')
+        ttk.Combobox(frame, textvariable=self.file_algo_var, values=["AES", "DES"], state='readonly', width=25).grid(row=1, column=1, padx=15, pady=10, sticky='w')
         
         # Key input
-        ttk.Label(frame, text="Key:").grid(row=2, column=0, padx=10, pady=5, sticky='w')
-        self.file_key = tk.Entry(frame, width=60)
-        self.file_key.grid(row=2, column=1, padx=10, pady=5)
+        ttk.Label(frame, text="Key:", font=self.normal_font).grid(row=2, column=0, padx=15, pady=10, sticky='nw')
+        self.file_key = ttk.Entry(frame, width=70)
+        self.file_key.grid(row=2, column=1, padx=15, pady=10, sticky='ew')
         
         # Buttons
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=3, column=0, columnspan=3, pady=10)
+        button_frame.grid(row=3, column=0, columnspan=3, pady=15)
         
-        ttk.Button(button_frame, text="Encrypt File", command=self.encrypt_file).pack(side='left', padx=5)
-        ttk.Button(button_frame, text="Decrypt File", command=self.decrypt_file).pack(side='left', padx=5)
+        self.create_styled_button(button_frame, "Encrypt File", self.encrypt_file, self.colors['accent']).pack(side='left', padx=8)
+        self.create_styled_button(button_frame, "Decrypt File", self.decrypt_file, self.colors['success']).pack(side='left', padx=8)
         
         # Status
-        ttk.Label(frame, text="Status:").grid(row=4, column=0, padx=10, pady=5, sticky='w')
-        self.file_status = tk.Label(frame, text="Ready", foreground="green")
-        self.file_status.grid(row=4, column=1, padx=10, pady=5, sticky='w')
+        ttk.Label(frame, text="Status:", font=self.normal_font).grid(row=4, column=0, padx=15, pady=15, sticky='nw')
+        self.file_status = self.create_status_label(frame, "Ready")
+        self.file_status.grid(row=4, column=1, padx=15, pady=15, sticky='w')
+        
+    def create_status_label(self, parent, text, status_type="success"):
+        """Create a styled status label with color coding"""
+        color = self.colors['success'] if status_type == "success" else self.colors['error']
+        label = tk.Label(parent, text=text, 
+                        bg=self.colors['frame_bg'],
+                        fg=color,
+                        font=('Segoe UI', 10, 'bold'),
+                        padx=10,
+                        pady=5)
+        return label
+        
+    def update_status(self, label, text, status_type="success"):
+        """Update status label with new text and color"""
+        color = self.colors['success'] if status_type == "success" else self.colors['error']
+        label.config(text=text, fg=color)
         
     def update_cipher_inputs(self, event=None):
         """Update key input fields based on selected cipher"""
@@ -234,48 +391,52 @@ class CryptographyGUI:
         cipher = self.cipher_var.get()
         
         if cipher == "Caesar":
-            ttk.Label(self.key_frame, text="Shift Value:").grid(row=0, column=0, padx=5, pady=5)
-            self.caesar_shift = tk.Entry(self.key_frame, width=20)
-            self.caesar_shift.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Shift Value:", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.caesar_shift = ttk.Entry(self.key_frame, width=25)
+            self.caesar_shift.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.caesar_shift.insert(0, "3")
             
         elif cipher == "Affine":
-            ttk.Label(self.key_frame, text="Key a:").grid(row=0, column=0, padx=5, pady=5)
-            self.affine_a = tk.Entry(self.key_frame, width=20)
-            self.affine_a.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Key a:", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.affine_a = ttk.Entry(self.key_frame, width=25)
+            self.affine_a.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.affine_a.insert(0, "5")
             
-            ttk.Label(self.key_frame, text="Key b:").grid(row=1, column=0, padx=5, pady=5)
-            self.affine_b = tk.Entry(self.key_frame, width=20)
-            self.affine_b.grid(row=1, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Key b:", font=self.normal_font).grid(row=1, column=0, padx=10, pady=10, sticky='w')
+            self.affine_b = ttk.Entry(self.key_frame, width=25)
+            self.affine_b.grid(row=1, column=1, padx=10, pady=10, sticky='w')
             self.affine_b.insert(0, "8")
             
         elif cipher == "Vigenère":
-            ttk.Label(self.key_frame, text="Keyword:").grid(row=0, column=0, padx=5, pady=5)
-            self.vigenere_key = tk.Entry(self.key_frame, width=20)
-            self.vigenere_key.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Keyword:", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.vigenere_key = ttk.Entry(self.key_frame, width=25)
+            self.vigenere_key.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.vigenere_key.insert(0, "KEY")
             
         elif cipher == "Playfair":
-            ttk.Label(self.key_frame, text="Keyword:").grid(row=0, column=0, padx=5, pady=5)
-            self.playfair_key = tk.Entry(self.key_frame, width=20)
-            self.playfair_key.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Keyword:", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.playfair_key = ttk.Entry(self.key_frame, width=25)
+            self.playfair_key.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.playfair_key.insert(0, "PLAYFAIR")
             
         elif cipher == "Hill":
-            ttk.Label(self.key_frame, text="Key Matrix (2x2):").grid(row=0, column=0, padx=5, pady=5)
-            ttk.Label(self.key_frame, text="Using default matrix [[1,5],[7,8]]").grid(row=1, column=0, columnspan=2, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Key Matrix (2x2):", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.hill_matrix = ttk.Entry(self.key_frame, width=30)
+            self.hill_matrix.grid(row=0, column=1, padx=10, pady=10, sticky='w')
+            self.hill_matrix.insert(0, "1,2,3,5")
+            ttk.Label(self.key_frame, text="Format: a,b,c,d (comma-separated)", font=self.small_font).grid(row=1, column=0, columnspan=2, padx=10, pady=5, sticky='w')
+            ttk.Label(self.key_frame, text="Default: [[1,2],[3,5]] if empty", font=self.small_font).grid(row=2, column=0, columnspan=2, padx=10, pady=5, sticky='w')
             
         elif cipher == "Rail Fence":
-            ttk.Label(self.key_frame, text="Depth:").grid(row=0, column=0, padx=5, pady=5)
-            self.rail_depth = tk.Entry(self.key_frame, width=20)
-            self.rail_depth.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Depth:", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.rail_depth = ttk.Entry(self.key_frame, width=25)
+            self.rail_depth.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.rail_depth.insert(0, "3")
             
         elif cipher == "Row Transposition":
-            ttk.Label(self.key_frame, text="Key (e.g., 3142):").grid(row=0, column=0, padx=5, pady=5)
-            self.row_key = tk.Entry(self.key_frame, width=20)
-            self.row_key.grid(row=0, column=1, padx=5, pady=5)
+            ttk.Label(self.key_frame, text="Key (e.g., 3142):", font=self.normal_font).grid(row=0, column=0, padx=10, pady=10, sticky='w')
+            self.row_key = ttk.Entry(self.key_frame, width=25)
+            self.row_key.grid(row=0, column=1, padx=10, pady=10, sticky='w')
             self.row_key.insert(0, "3142")
     
     def encrypt_classical(self):
@@ -318,8 +479,22 @@ class CryptographyGUI:
                 
             elif cipher == "Hill":
                 import numpy as np
-                # Use matrix [[1, 2], [3, 5]] which is invertible mod 36
-                key_matrix = np.array([[1, 2], [3, 5]])
+                matrix_input = self.hill_matrix.get().strip()
+                
+                if matrix_input:
+                    try:
+                        # Parse user input matrix
+                        elements = [int(x.strip()) for x in matrix_input.split(',')]
+                        if len(elements) != 4:
+                            raise ValueError("Matrix must have exactly 4 elements")
+                        key_matrix = np.array([[elements[0], elements[1]], [elements[2], elements[3]]])
+                    except (ValueError, IndexError) as e:
+                        messagebox.showerror("Input Error", f"Invalid matrix format. Use comma-separated numbers: {str(e)}")
+                        return
+                else:
+                    # Use default matrix [[1, 2], [3, 5]]
+                    key_matrix = np.array([[1, 2], [3, 5]])
+                
                 ciphertext = hill_encrypt(plaintext, key_matrix)
                 
             elif cipher == "Rail Fence":
@@ -388,8 +563,22 @@ class CryptographyGUI:
                 
             elif cipher == "Hill":
                 import numpy as np
-                # Use matrix [[1, 2], [3, 5]] which is invertible mod 36
-                key_matrix = np.array([[1, 2], [3, 5]])
+                matrix_input = self.hill_matrix.get().strip()
+                
+                if matrix_input:
+                    try:
+                        # Parse user input matrix
+                        elements = [int(x.strip()) for x in matrix_input.split(',')]
+                        if len(elements) != 4:
+                            raise ValueError("Matrix must have exactly 4 elements")
+                        key_matrix = np.array([[elements[0], elements[1]], [elements[2], elements[3]]])
+                    except (ValueError, IndexError) as e:
+                        messagebox.showerror("Input Error", f"Invalid matrix format. Use comma-separated numbers: {str(e)}")
+                        return
+                else:
+                    # Use default matrix [[1, 2], [3, 5]]
+                    key_matrix = np.array([[1, 2], [3, 5]])
+                
                 decrypted = hill_decrypt(ciphertext, key_matrix)
                 
             elif cipher == "Rail Fence":
@@ -612,11 +801,16 @@ class CryptographyGUI:
                 return
             
             key = self.file_key.get()
-            if not key:
-                messagebox.showerror("Key Error", "Please enter a key")
-                return
-            
             algo = self.file_algo_var.get()
+            
+            if not key:
+                # Use predefined key if no key provided
+                key = self.predefined_keys.get(algo)
+                if key:
+                    self.update_status(self.file_status, f"Using predefined {algo} key", "success")
+                else:
+                    messagebox.showerror("Key Error", f"No predefined key available for {algo}")
+                    return
             
             # Read file as binary
             with open(file_path, 'rb') as f:
@@ -646,11 +840,11 @@ class CryptographyGUI:
             with open(encrypted_path, 'w') as f:
                 f.write(encrypted_hex)
             
-            self.file_status.config(text=f"File encrypted: {encrypted_path}", foreground="green")
+            self.update_status(self.file_status, f"File encrypted: {encrypted_path}", "success")
                 
         except Exception as e:
             messagebox.showerror("File Encryption Error", str(e))
-            self.file_status.config(text="Error", foreground="red")
+            self.update_status(self.file_status, "Error", "error")
     
     def decrypt_file(self):
         """Decrypt file"""
@@ -661,11 +855,16 @@ class CryptographyGUI:
                 return
             
             key = self.file_key.get()
-            if not key:
-                messagebox.showerror("Key Error", "Please enter a key")
-                return
-            
             algo = self.file_algo_var.get()
+            
+            if not key:
+                # Use predefined key if no key provided
+                key = self.predefined_keys.get(algo)
+                if key:
+                    self.update_status(self.file_status, f"Using predefined {algo} key", "success")
+                else:
+                    messagebox.showerror("Key Error", f"No predefined key available for {algo}")
+                    return
             
             # Read encrypted file
             with open(file_path, 'r') as f:
@@ -698,11 +897,11 @@ class CryptographyGUI:
             with open(decrypted_path, 'wb') as f:
                 f.write(decrypted_data)
             
-            self.file_status.config(text=f"File decrypted: {decrypted_path}", foreground="green")
+            self.update_status(self.file_status, f"File decrypted: {decrypted_path}", "success")
                 
         except Exception as e:
             messagebox.showerror("File Decryption Error", str(e))
-            self.file_status.config(text="Error", foreground="red")
+            self.update_status(self.file_status, "Error", "error")
 
 def main():
     root = tk.Tk()

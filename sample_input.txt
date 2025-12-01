@@ -1,0 +1,111 @@
+# Sample Input File for Cryptography Application
+# This file contains various text samples to test different cipher algorithms
+
+==================================================
+CLASSICAL CIPHERS TEST SAMPLES
+==================================================
+
+1. CAESAR CIPHER SAMPLE:
+Hello World! This is a test for Caesar cipher with shift 3.
+The quick brown fox jumps over the lazy dog 123.
+
+2. AFFINE CIPHER SAMPLE:
+Mathematics is fun when using affine transformations.
+Numbers 0123456789 and letters ABCDEFGHIJKLMNOPQRSTUVWXYZ.
+
+3. VIGENÈRE CIPHER SAMPLE:
+The key should be kept secret for Vigenère encryption.
+This message contains both uppercase and lowercase letters.
+
+4. PLAYFAIR CIPHER SAMPLE:
+Playfair cipher works with letter pairs only.
+Must ignore spaces and duplicate letters in pairs.
+
+5. HILL CIPHER SAMPLE:
+Matrix encryption using 2x2 key matrix.
+Alphabetic and numeric characters 0-9 supported.
+
+6. RAIL FENCE CIPHER SAMPLE:
+Writing text in zigzag pattern across multiple rails.
+Depth determines the encryption pattern.
+
+7. ROW TRANSPOSITION CIPHER SAMPLE:
+Permutation of message rows based on numeric key.
+Key 3142 reorders the message rows.
+
+==================================================
+AES/DES ENCRYPTION SAMPLES
+==================================================
+
+SHORT TEXT FOR AES:
+This is a secret message for AES encryption test.
+
+SHORT TEXT FOR DES (max 8 chars):
+Secret!
+
+==================================================
+FILE ENCRYPTION SAMPLE
+==================================================
+
+This entire file can be used for file encryption testing.
+It contains various text formats and character sets.
+
+Special characters: !@#$%^&*()_+-=[]{}|;':",./<>?
+Mixed content: Letters123Numbers!@#Symbols
+
+==================================================
+DIFFIE-HELLMAN KEY EXCHANGE
+==================================================
+
+Use the following parameters for testing:
+Prime (p): 23
+Generator (g): 5
+Alice's private key: 6
+Bob's private key: 15
+
+Expected results:
+- Alice's public key: 8
+- Bob's public key: 19  
+- Shared secret: 2
+
+==================================================
+TESTING INSTRUCTIONS
+==================================================
+
+1. Classical Ciphers:
+   - Copy appropriate sample text
+   - Select cipher type
+   - Use default keys or enter custom keys
+   - Test encryption and decryption
+
+2. AES/DES:
+   - Use short text samples
+   - Leave key empty for random generation
+   - Verify decryption matches original
+
+3. File Operations:
+   - Save this file
+   - Use file operations tab
+   - Test with AES or DES
+   - Verify decrypted file integrity
+
+4. Hill Cipher:
+   - Default matrix: [[1,2],[3,5]]
+   - Format: 1,2,3,5 (comma-separated)
+   - Test with alphanumeric text
+
+5. Diffie-Hellman:
+   - Use suggested parameters
+   - Verify shared secret calculation
+   - Check step-by-step output
+
+==================================================
+ADDITIONAL TEST STRINGS
+==================================================
+
+Simple: ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890
+Mixed: aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789
+Numbers: 123456789012345678901234567890
+Spaces: H E L L O   W O R L D
+Punctuation: Hello, World! How are you today?
+
